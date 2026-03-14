@@ -1,27 +1,281 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello World</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            background: #0a0a0a;
-            color: #ffffff;
-        }
-        h1 {
-            font-size: 3rem;
-            font-weight: 300;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOPAC — 2026 Election PAC Funding Tracker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0a;--card:#141414;--border:#222;--text:#e0e0e0;--muted:#888;--accent:#3b82f6;--red:#ef4444;--green:#22c55e;--blue:#3b82f6;--gold:#f59e0b;--highlight:#1e3a5f}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+header{text-align:center;padding:40px 0 30px}
+header h1{font-size:2.5rem;font-weight:700;letter-spacing:-1px}
+header h1 span{color:var(--red)}
+header p{color:var(--muted);margin-top:8px;font-size:1.05rem}
+.stats{display:flex;gap:20px;justify-content:center;margin:20px 0 30px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 24px;text-align:center;min-width:140px}
+.stat .num{font-size:1.6rem;font-weight:700;color:var(--accent)}
+.stat .label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.controls{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.controls input,.controls select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:.95rem;outline:none;transition:border-color .2s}
+.controls input:focus,.controls select:focus{border-color:var(--accent)}
+.controls input{flex:1;min-width:200px}
+.controls select{min-width:120px}
+.toggle-row{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.toggle{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:20px;font-size:.85rem;cursor:pointer;transition:all .2s;user-select:none}
+.toggle.active{background:var(--highlight);border-color:var(--accent);color:var(--text)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+thead th{background:#1a1a1a;padding:12px 16px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap}
+thead th:hover{color:var(--text)}
+thead th.sorted-asc::after{content:' ▲';color:var(--accent)}
+thead th.sorted-desc::after{content:' ▼';color:var(--accent)}
+tbody tr{border-top:1px solid var(--border);cursor:pointer;transition:background .15s}
+tbody tr:hover{background:#1a1a2e}
+tbody td{padding:10px 16px;font-size:.9rem}
+.party-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.75rem;font-weight:600}
+.party-D{background:#1e3a5f;color:#60a5fa}
+.party-R{background:#5f1e1e;color:#f87171}
+.party-I{background:#3f3f1e;color:#fbbf24}
+.party-L{background:#1e5f3f;color:#4ade80}
+.party-G{background:#1e5f1e;color:#86efac}
+.office-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.75rem;font-weight:600;background:#2a2a2a;color:var(--muted)}
+.amount{font-family:'SF Mono',Monaco,'Cascadia Code',monospace;font-weight:600;text-align:right}
+.amount.highlight{color:var(--gold)}
+.pac-count{color:var(--muted);font-size:.85rem;text-align:center}
+#detail-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+#detail-overlay.show{display:flex}
+.detail-card{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:800px;width:100%;max-height:85vh;overflow:hidden;display:flex;flex-direction:column}
+.detail-header{padding:24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:start}
+.detail-header h2{font-size:1.4rem;font-weight:600}
+.detail-header .close{background:none;border:none;color:var(--muted);font-size:1.5rem;cursor:pointer;padding:4px 8px}
+.detail-header .close:hover{color:var(--text)}
+.detail-meta{display:flex;gap:12px;margin-top:8px;align-items:center}
+.detail-total{font-size:1.2rem;font-weight:700;color:var(--gold);margin-top:4px}
+.detail-body{overflow-y:auto;padding:0}
+.detail-body table{border-radius:0;border:none}
+.detail-body thead th{position:sticky;top:0;z-index:1}
+.detail-body tbody tr{cursor:default}
+.pac-israel{background:#2a1e1e !important}
+.pac-israel td{color:#f87171 !important}
+.no-results{text-align:center;padding:40px;color:var(--muted)}
+.footer{text-align:center;padding:30px;color:var(--muted);font-size:.8rem}
+@media(max-width:768px){
+  header h1{font-size:1.8rem}
+  .stats{gap:10px}
+  .stat{padding:12px 16px;min-width:100px}
+  .controls{flex-direction:column}
+  table{font-size:.8rem}
+  tbody td,thead th{padding:8px 10px}
+}
+</style>
 </head>
 <body>
-    <h1>Hello World</h1>
+<div class="container">
+  <header>
+    <h1><span>NO</span>PAC</h1>
+    <p>2026 U.S. Election — PAC Funding Tracker</p>
+  </header>
+  <div class="stats">
+    <div class="stat"><div class="num" id="s-candidates">—</div><div class="label">Candidates</div></div>
+    <div class="stat"><div class="num" id="s-total">—</div><div class="label">Total PAC $</div></div>
+    <div class="stat"><div class="num" id="s-pacs">—</div><div class="label">Unique PACs</div></div>
+    <div class="stat"><div class="num" id="s-israel">—</div><div class="label">Israel PAC $</div></div>
+  </div>
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search candidates...">
+    <select id="filter-party">
+      <option value="">All Parties</option>
+      <option value="D">Democrat</option>
+      <option value="R">Republican</option>
+      <option value="I">Independent</option>
+      <option value="L">Libertarian</option>
+    </select>
+    <select id="filter-office">
+      <option value="">All Offices</option>
+      <option value="H">House</option>
+      <option value="S">Senate</option>
+    </select>
+    <select id="filter-state">
+      <option value="">All States</option>
+    </select>
+  </div>
+  <div class="toggle-row">
+    <div class="toggle" id="toggle-israel" onclick="toggleIsrael()">🇮🇱 Israel/AIPAC PAC Recipients</div>
+    <div class="toggle" id="toggle-zero" onclick="toggleZero()">$0 PAC Funding</div>
+  </div>
+  <table id="main-table">
+    <thead>
+      <tr>
+        <th data-col="n" class="sorted-desc">Candidate</th>
+        <th data-col="p">Party</th>
+        <th data-col="o">Office</th>
+        <th data-col="s">State</th>
+        <th data-col="pc">PACs</th>
+        <th data-col="t" class="sorted-desc">Total PAC $</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div id="no-results" class="no-results" style="display:none">No candidates match your filters.</div>
+  <div class="footer">
+    Data source: FEC 2026 election cycle PAC disbursements. This tracker shows direct PAC contributions only.<br>
+    Independent expenditures (Super PAC spending) are not included.
+  </div>
+</div>
+
+<div id="detail-overlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-card">
+    <div class="detail-header">
+      <div>
+        <h2 id="detail-name"></h2>
+        <div class="detail-meta" id="detail-meta"></div>
+        <div class="detail-total" id="detail-total"></div>
+      </div>
+      <button class="close" onclick="closeDetail()">&times;</button>
+    </div>
+    <div class="detail-body">
+      <table>
+        <thead><tr><th>PAC Name</th><th style="text-align:right">Amount</th></tr></thead>
+        <tbody id="detail-pacs"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const ISRAEL_KEYWORDS=['ISRAEL','AIPAC','ZIONIST','J STREET','JEWISH','NORPAC','JOINT ACTION COMMITTEE FOR POLITICAL AFFAIRS','PRO-ISRAEL','UDP','UNITED DEMOCRACY'];
+let DATA=[];
+let sortCol='t',sortDir=-1;
+let filterIsrael=false,filterZero=false;
+
+function isIsraelPAC(name){const u=name.toUpperCase();return ISRAEL_KEYWORDS.some(k=>u.includes(k));}
+function hasIsraelPAC(c){return c.pacs.some(p=>isIsraelPAC(p[0]));}
+function israelTotal(c){return c.pacs.filter(p=>isIsraelPAC(p[0])).reduce((a,p)=>a+p[1],0);}
+function fmt(n){return'$'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});}
+function titleCase(s){return s.split(',').map(p=>p.trim()).reverse().join(' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Jr|Sr|Hon)\b/gi,m=>m);}
+
+function loadData(data){
+  DATA=data;
+  const states=new Set(data.map(c=>c.s));
+  const sel=document.getElementById('filter-state');
+  [...states].sort().forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);});
+  updateStats();
+  render();
+}
+
+function updateStats(){
+  const filtered=getFiltered();
+  const allPacs=new Set();
+  let totalPAC=0,israelPAC=0;
+  filtered.forEach(c=>{
+    totalPAC+=c.t;
+    c.pacs.forEach(p=>{allPacs.add(p[0]);if(isIsraelPAC(p[0]))israelPAC+=p[1];});
+  });
+  document.getElementById('s-candidates').textContent=filtered.length;
+  document.getElementById('s-total').textContent=fmt(totalPAC);
+  document.getElementById('s-pacs').textContent=allPacs.size;
+  document.getElementById('s-israel').textContent=fmt(israelPAC);
+}
+
+function getFiltered(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const party=document.getElementById('filter-party').value;
+  const office=document.getElementById('filter-office').value;
+  const state=document.getElementById('filter-state').value;
+  return DATA.filter(c=>{
+    if(q&&!c.n.toLowerCase().includes(q)&&!c.s.toLowerCase().includes(q))return false;
+    if(party&&c.p!==party)return false;
+    if(office&&c.o!==office)return false;
+    if(state&&c.s!==state)return false;
+    if(filterIsrael&&!hasIsraelPAC(c))return false;
+    if(filterZero&&c.t>0)return false;
+    return true;
+  }).sort((a,b)=>{
+    let va,vb;
+    if(sortCol==='t'){va=a.t;vb=b.t;}
+    else if(sortCol==='n'){va=a.n;vb=b.n;}
+    else if(sortCol==='p'){va=a.p;vb=b.p;}
+    else if(sortCol==='o'){va=a.o;vb=b.o;}
+    else if(sortCol==='s'){va=a.s;vb=b.s;}
+    else if(sortCol==='pc'){va=a.pacs.length;vb=b.pacs.length;}
+    if(typeof va==='string')return sortDir*va.localeCompare(vb);
+    return sortDir*(va-vb);
+  });
+}
+
+function render(){
+  const filtered=getFiltered();
+  const tbody=document.getElementById('tbody');
+  const nr=document.getElementById('no-results');
+  if(!filtered.length){tbody.innerHTML='';nr.style.display='block';return;}
+  nr.style.display='none';
+  // Render max 500 for performance
+  const show=filtered.slice(0,500);
+  tbody.innerHTML=show.map((c,i)=>{
+    const israel=hasIsraelPAC(c);
+    return`<tr onclick="showDetail(${DATA.indexOf(c)})" class="${israel&&filterIsrael?'pac-israel':''}">
+      <td><strong>${titleCase(c.n)}</strong></td>
+      <td><span class="party-badge party-${c.p}">${c.p}</span></td>
+      <td><span class="office-badge">${c.o==='H'?'House':'Senate'}</span></td>
+      <td>${c.s}${c.d&&c.d!=='00'?'-'+c.d:''}</td>
+      <td class="pac-count">${c.pacs.length}</td>
+      <td class="amount ${israel?'highlight':''}">${fmt(c.t)}</td>
+    </tr>`;
+  }).join('');
+  if(filtered.length>500){
+    tbody.innerHTML+=`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px">Showing 500 of ${filtered.length} results. Narrow your search to see more.</td></tr>`;
+  }
+  updateStats();
+}
+
+function showDetail(idx){
+  const c=DATA[idx];
+  document.getElementById('detail-name').textContent=titleCase(c.n);
+  document.getElementById('detail-meta').innerHTML=`<span class="party-badge party-${c.p}">${c.p==='D'?'Democrat':c.p==='R'?'Republican':c.p}</span><span class="office-badge">${c.o==='H'?'House':'Senate'}</span><span>${c.s}${c.d&&c.d!=='00'?' District '+c.d:''}</span>`;
+  document.getElementById('detail-total').textContent='Total PAC Funding: '+fmt(c.t);
+  document.getElementById('detail-pacs').innerHTML=c.pacs.map(p=>{
+    const israel=isIsraelPAC(p[0]);
+    return`<tr class="${israel?'pac-israel':''}"><td>${p[0]}${israel?' 🇮🇱':''}</td><td class="amount" style="text-align:right;white-space:nowrap">${fmt(p[1])}</td></tr>`;
+  }).join('');
+  document.getElementById('detail-overlay').classList.add('show');
+}
+
+function closeDetail(){document.getElementById('detail-overlay').classList.remove('show');}
+
+function toggleIsrael(){
+  filterIsrael=!filterIsrael;
+  document.getElementById('toggle-israel').classList.toggle('active');
+  render();
+}
+function toggleZero(){
+  filterZero=!filterZero;
+  document.getElementById('toggle-zero').classList.toggle('active');
+  render();
+}
+
+document.querySelectorAll('thead th').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const col=th.dataset.col;
+    if(sortCol===col)sortDir*=-1;else{sortCol=col;sortDir=-1;}
+    document.querySelectorAll('thead th').forEach(t=>t.classList.remove('sorted-asc','sorted-desc'));
+    th.classList.add(sortDir===1?'sorted-asc':'sorted-desc');
+    render();
+  });
+});
+
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('filter-party').addEventListener('change',render);
+document.getElementById('filter-office').addEventListener('change',render);
+document.getElementById('filter-state').addEventListener('change',render);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();});
+</script>
+<script>
+// Data will be loaded from external file
+fetch('data.json').then(r=>r.json()).then(loadData).catch(()=>{
+  document.getElementById('no-results').textContent='Failed to load data. Please refresh.';
+  document.getElementById('no-results').style.display='block';
+});
+</script>
 </body>
 </html>
